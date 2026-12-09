@@ -305,9 +305,12 @@ p {
 - font-size
 - font-weight (bold)
 - font-style (italic)
-- text-decoration (underline, line-through)
 - font-family
+- text-decoration (underline, line-through)
 - text-align
+- margin
+- page-break-before
+- page-break
 - background-color
 - Border (for tables)
 - Vertical Align (for tables)
@@ -444,6 +447,8 @@ My goal in forking and fixing/updating this package was to complete my current t
 - Support for HTML tag style overrides | [raithedavion](https://github.com/raithedavion)
 - Support style tag and external CSS styles | [Dfop02](https://github.com/dfop02)
 - Security policy for external resources (`allow-remote-resources`, `private-network-allowlist`, `allow-private-network`, `local-files-root`, `max-resource-bytes`) | [dfop02](https://github.com/dfop02)
+- Support `margin-top` and `margin-bottom` on paragraphs and headings, mapped to Word's spacing before/after. | [franklinbaldo](https://github.com/franklinbaldo)
+- Support `page-break-before: always` and `break-before: page` on paragraphs and headings, mapped to Word's "page break before". | [franklinbaldo](https://github.com/franklinbaldo)
 
 ## To-Do
 
