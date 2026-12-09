@@ -127,6 +127,10 @@ PARAGRAPH_FORMAT_STYLES = {
     'line-height': '_apply_line_height_paragraph',
     'margin-left': '_apply_margins_paragraph',
     'margin-right': '_apply_margins_paragraph',
+    'margin-top': '_apply_vertical_margins_paragraph',
+    'margin-bottom': '_apply_vertical_margins_paragraph',
+    'page-break-before': '_apply_page_break_before_paragraph',
+    'break-before': '_apply_page_break_before_paragraph',
     'text-indent': '_apply_text_indent_paragraph',
 }
 
