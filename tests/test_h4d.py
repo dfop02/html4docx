@@ -1064,6 +1064,51 @@ and blank lines.
             f"Line heights don't match expected values. Got {line_heights}, expected {expected_line_heights}",
         )
 
+    def test_vertical_margins_paragraph(self):
+        html = (
+            '<p style="margin-top: 18pt; margin-bottom: 4pt">both</p>'
+            '<p style="margin-top: 0pt">zero top</p>'
+            '<p style="margin-bottom: 20px">bottom in px</p>'
+            '<h2 style="margin-top: 24pt">heading</h2>'
+            '<p style="margin-top: auto">auto is ignored</p>'
+            "<p>no margins</p>"
+        )
+
+        self.document.add_heading("Test vertical margins on <p>", level=1)
+        self.parser.add_html_to_document(html, self.document)
+        document = self.parser.parse_html_string(html)
+
+        spacing = [(p.paragraph_format.space_before, p.paragraph_format.space_after) for p in document.paragraphs]
+        self.assertEqual(
+            spacing,
+            [
+                (Pt(18), Pt(4)),
+                (Pt(0), None),
+                (None, Pt(15)),
+                (Pt(24), None),
+                (None, None),
+                (None, None),
+            ],
+        )
+
+    def test_page_break_before_paragraph(self):
+        html = (
+            "<p>first page</p>"
+            '<p style="page-break-before: always">CSS2</p>'
+            '<h2 style="break-before: page">CSS3 on a heading</h2>'
+            '<p style="break-before: page !important">with important</p>'
+            '<p style="page-break-before: auto">auto keeps flowing</p>'
+        )
+
+        self.document.add_heading("Test page-break-before", level=1)
+        self.parser.add_html_to_document(html, self.document)
+        document = self.parser.parse_html_string(html)
+
+        self.assertEqual(
+            [p.paragraph_format.page_break_before for p in document.paragraphs],
+            [None, True, True, True, None],
+        )
+
     def test_margins_paragraph(self):
         margins_html_example = (
             '<p style="margin-left: auto; margin-right: auto">centered paragraph</p>'

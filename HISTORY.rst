@@ -3,6 +3,14 @@
 Release History
 ---------------
 
+Unreleased
+++++++++++
+
+**Updates**
+
+- Support ``margin-top`` and ``margin-bottom`` on paragraphs and headings, mapped to Word's spacing before/after. | `franklinbaldo <https://github.com/franklinbaldo>`_
+- Support ``page-break-before: always`` and ``break-before: page`` on paragraphs and headings, mapped to Word's "page break before". | `franklinbaldo <https://github.com/franklinbaldo>`_
+
 1.3.0 (2026-11-09)
 ++++++++++++++++++
 

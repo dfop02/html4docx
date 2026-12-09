@@ -629,6 +629,32 @@ class HtmlToDocx(HTMLParser):
         if style_name == "margin-right" and margin_right and "auto" not in margin_right:
             paragraph.paragraph_format.right_indent = utils.unit_converter(margin_right)
 
+    def _apply_vertical_margins_paragraph(self, **kwargs):
+        """margin-top/margin-bottom map to Word's spacing before/after the paragraph."""
+        paragraph = kwargs["paragraph"]
+        style_name = kwargs["style_name"]
+        value = utils.remove_important_from_style(kwargs["value"]).strip()
+
+        if not value or "auto" in value:
+            return
+
+        spacing = utils.unit_converter(value, target_unit="pt")
+        if style_name == "margin-top":
+            paragraph.paragraph_format.space_before = spacing
+        elif style_name == "margin-bottom":
+            paragraph.paragraph_format.space_after = spacing
+
+    def _apply_page_break_before_paragraph(self, **kwargs):
+        """CSS2 page-break-before: always / CSS3 break-before: page start the paragraph on a new page."""
+        paragraph = kwargs["paragraph"]
+        style_name = kwargs["style_name"]
+        value = utils.remove_important_from_style(kwargs["value"]).strip().lower()
+
+        if (style_name == "page-break-before" and value == "always") or (
+            style_name == "break-before" and value == "page"
+        ):
+            paragraph.paragraph_format.page_break_before = True
+
     def _apply_text_indent_paragraph(self, **kwargs):
         paragraph = kwargs["paragraph"]
         value = kwargs["value"]
