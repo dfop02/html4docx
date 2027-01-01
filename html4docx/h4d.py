@@ -1975,7 +1975,9 @@ class HtmlToDocx(HTMLParser):
 
     def get_table_rows(self, table_soup):
         # If there's a header, body, footer or direct child tr tags, add row dimensions from there
-        return table_soup.select(", ".join(self.table_row_selectors), recursive=False)
+        rows = table_soup.select(", ".join(self.table_row_selectors), recursive=False)
+        # select() also matches the rows of nested tables, so keep only this table's own rows
+        return [row for row in rows if row.find_parent("table") is table_soup]
 
     def get_table_columns(self, row):
         # Get all columns for the specified row tag.

@@ -3,6 +3,13 @@
 Release History
 ---------------
 
+Unreleased
+++++++++++
+
+**Fixes**
+
+- Rows of a nested table are no longer repeated as extra rows of the outer table. | `buihdk <https://github.com/buihdk>`_
+
 1.3.1 (2026-12-09)
 ++++++++++++++++++
 

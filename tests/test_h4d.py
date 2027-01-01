@@ -218,6 +218,68 @@ class OutputTest(unittest.TestCase):
         self.parser.table_style = "Light Grid Accent 6"
         self.parser.add_html_to_document(self.table2_html, self.document)
 
+    def test_nested_tables_keep_their_rows(self):
+        """Rows of a nested table belong to the nested table only, at every level."""
+        document = self.parser.parse_html_string(self.table2_html)
+
+        def dimensions(table):
+            return len(table.rows), len(table.columns)
+
+        self.assertEqual(len(document.tables), 3)
+        first_table, second_table, third_table = document.tables
+        self.assertEqual(dimensions(first_table), (3, 2))
+        self.assertEqual(dimensions(second_table), (3, 3))
+        self.assertEqual(dimensions(third_table), (1, 2))
+
+        # Second table, third row: nested tables in the first and the third cell
+        first_nested = second_table.cell(2, 0).tables[0]
+        second_nested = second_table.cell(2, 2).tables[0]
+        self.assertEqual(dimensions(first_nested), (2, 2))
+        self.assertEqual(dimensions(second_nested), (2, 2))
+        self.assertEqual(
+            [[cell.text for cell in row.cells] for row in first_nested.rows],
+            [["nr1c1", "nr1c2"], ["nr2c1", "nr2c2"]],
+        )
+
+        # Third level
+        self.assertEqual(dimensions(second_nested.cell(1, 1).tables[0]), (1, 1))
+        self.assertEqual(dimensions(third_table.cell(0, 1).tables[0]), (1, 1))
+
+    def test_nested_table_rows_are_not_repeated(self):
+        self.document.add_heading("Test: nested table rows are not repeated in the outer table", level=1)
+
+        nested_table_html = """
+        <table>
+            <thead>
+                <tr><th>h1</th><th>h2</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>r1c1
+                        <table>
+                            <tbody>
+                                <tr><td>n1c1</td><td>n1c2</td><td>n1c3</td></tr>
+                                <tr><td>n2c1</td><td>n2c2</td><td>n2c3</td></tr>
+                            </tbody>
+                        </table>
+                    </td>
+                    <td>r1c2</td>
+                </tr>
+                <tr><td>r2c1</td><td>r2c2</td></tr>
+            </tbody>
+        </table>
+        """
+        self.parser.add_html_to_document(nested_table_html, self.document)
+        document = self.parser.parse_html_string(nested_table_html)
+
+        outer_table = document.tables[0]
+        outer_text = [[cell.text.strip() for cell in row.cells] for row in outer_table.rows]
+        self.assertEqual(outer_text, [["h1", "h2"], ["r1c1", "r1c2"], ["r2c1", "r2c2"]])
+
+        nested_table = outer_table.cell(1, 0).tables[0]
+        nested_text = [[cell.text for cell in row.cells] for row in nested_table.rows]
+        self.assertEqual(nested_text, [["n1c1", "n1c2", "n1c3"], ["n2c1", "n2c2", "n2c3"]])
+
     def test_add_html_skip_tables(self):
         """When tables option is False, no tables should be added to the document."""
         self.document.add_heading("Test: add html with table, but skip table option", level=1)
